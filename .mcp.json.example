@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "poker-equity": {
+      "command": "python",
+      "args": ["-m", "poker_equity.mcp_server"]
+    }
+  }
+}

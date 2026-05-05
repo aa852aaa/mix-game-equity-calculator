@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poker-equity"
+version = "0.1.0"
+description = "Mix Game Equity Calculator - WSOP PPC 9 款撲克遊戲的 equity 計算"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "Wei + Claude" }]
+
+dependencies = [
+    "pokerkit>=0.5.0",
+    "click>=8.1.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.1.0",
+]
+fast = [
+    # v1.0+ 才加：高速 hand evaluator
+    "phevaluator>=0.5.0",
+]
+
+[project.scripts]
+poker-equity = "poker_equity.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["poker_equity*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,21 @@
+# Mix Game Equity Calculator dependencies
+# Last updated: 2026-04-25
+
+# 撲克核心
+pokerkit>=0.5.0          # 規則引擎、hand class、lookup table（覆蓋 Stud、Razz、Omaha、2-7 等）
+phevaluator>=0.5.0       # 5/6/7-card 高速 hand evaluation（C 實作，給 Monte Carlo hot path 用）
+
+# CLI 框架
+click>=8.1.0             # CLI 命令、旗標、子命令
+rich>=13.0.0             # 彩色表格輸出（人類友善模式）
+
+# MCP server（讓 Claude Code / 任何 MCP client 直接呼叫 calculator）
+mcp>=1.0.0               # 含 FastMCP、stdio transport
+
+# 開發 / 測試（可選，用 pip install -r requirements-dev.txt 另裝）
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
+# black>=23.0.0          # 格式化
+# ruff>=0.1.0            # linting
+
+# 標準庫只用：dataclasses, typing, json, random, time, sys, argparse（備用）
