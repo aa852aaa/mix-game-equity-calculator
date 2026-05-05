@@ -197,7 +197,7 @@ A：那些只覆蓋 Hold'em / Omaha；本專案目標是**所有 9 款**。
 目前為個人專案，暫不收 PR。
 
 ### License
-TBD（暫不公開發佈）。
+[MIT License](LICENSE)。可自由使用、修改、商用，需保留 copyright notice。
 
 ---
 
