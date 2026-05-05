@@ -208,11 +208,11 @@ main.command("plo")(_omaha_command("plo", omaha.calc_plo_equity))
 main.command("lo8")(_omaha_command("lo8", omaha.calc_lo8_equity))
 
 
-# ----- bigo / bigo8 / courchevel / courchevel8 子命令（5-card Omaha 變體）-----
+# ----- plo5 / bigo / courchevel / courchevel8 子命令（5-card Omaha 變體）-----
 
 
 def _5card_omaha_command(game_name: str, calc_fn):
-    """產生 bigo / bigo8 / courchevel / courchevel8 子命令的工廠。
+    """產生 plo5 / bigo / courchevel / courchevel8 子命令的工廠。
 
     與 PLO/LO8 共用 calc，僅 input parser 改 5 張底（board 接 0/1/3/4/5）。
     """
@@ -253,8 +253,8 @@ def _5card_omaha_command(game_name: str, calc_fn):
     return cmd
 
 
+main.command("plo5")(_5card_omaha_command("plo5", omaha.calc_plo5_equity))
 main.command("bigo")(_5card_omaha_command("bigo", omaha.calc_bigo_equity))
-main.command("bigo8")(_5card_omaha_command("bigo8", omaha.calc_bigo8_equity))
 main.command("courchevel")(_5card_omaha_command("courchevel", omaha.calc_courchevel_equity))
 main.command("courchevel8")(_5card_omaha_command("courchevel8", omaha.calc_courchevel8_equity))
 
@@ -351,6 +351,7 @@ def _stud_command(game_name: str, calc_fn):
 
 main.command("stud")(_stud_command("stud", stud.calc_stud_equity))
 main.command("stud8")(_stud_command("stud8", stud.calc_stud8_equity))
+main.command("studhl")(_stud_command("studhl", stud.calc_studhl_equity))
 main.command("razz")(_stud_command("razz", stud.calc_razz_equity))
 
 

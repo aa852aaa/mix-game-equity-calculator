@@ -259,7 +259,7 @@ def format_results_table(
                 f"{split:>6.2f}% {quart:>6.2f}% {zero:>6.2f}%"
             )
     elif schema == "split":
-        # Hi/Lo split (lo8/bigo8/archie/badacey/badeucey)
+        # Hi/Lo split (lo8/bigo/archie/badacey/badeucey)
         header = (
             f"{'#':<3} {'Strategy':<28} {'Discard':<14} "
             f"{'Equity':>7} {'Scoop':>7} {'Hi':>7} {'Lo':>7} "

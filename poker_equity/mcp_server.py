@@ -194,14 +194,14 @@ def equity_omaha_4card(
 
 
 # ============================================================================
-# 5-card Omaha (Big O / Big O8 / Courchevel / Courchevel8)
+# 5-card Omaha (PLO5 / Big O / Courchevel / Courchevel8)
 # ============================================================================
 
 
 @mcp.tool()
 @_safe_tool
 def equity_omaha_5card(
-    game: Literal["bigo", "bigo8", "courchevel", "courchevel8"],
+    game: Literal["plo5", "bigo", "courchevel", "courchevel8"],
     p1: str,
     p2: str,
     p3: str = "",
@@ -216,20 +216,24 @@ def equity_omaha_5card(
     exact: bool = False,
     seed: int | None = None,
 ) -> dict[str, Any]:
-    """5-card Omaha 變體 equity（Big O / Big O8 / Courchevel / Courchevel8）。
+    """5-card Omaha 變體 equity（PLO5 / Big O / Courchevel / Courchevel8）。
 
     Args:
-        game: "bigo" (hi) / "bigo8" (split) / "courchevel" (hi+1 預翻) / "courchevel8" (split+1 預翻)
+        game:
+          - "plo5" = 5-Card PLO (hi only)
+          - "bigo" = Big O (5-Card PLO Hi-Lo 8/B split, 業界標準 Big O 定義)
+          - "courchevel" = 5-Card PLO + 1 張預翻 (hi only)
+          - "courchevel8" = Courchevel Hi-Lo 8/B split + 1 張預翻
         p1...: 5 張底（'AsKsQsJsTs' / 'xxxxxxxxxx' / 'AAxxx', 'A2xxx', 'AAAxx', 'AAKKx', 'random'）
-        board: bigo/bigo8 接 0/3/4/5；courchevel 系列另接 1
+        board: plo5/bigo 接 0/3/4/5；courchevel 系列另接 1
     """
     p_hands = _collect_p_hands(p1, p2, p3, p4, p5, p6, p7, p8, p9)
     inp = omaha.parse_5card_omaha_input(
         p_hands=p_hands, board_str=board, trials=trials, exact=exact, seed=seed
     )
     calc_map = {
+        "plo5": omaha.calc_plo5_equity,
         "bigo": omaha.calc_bigo_equity,
-        "bigo8": omaha.calc_bigo8_equity,
         "courchevel": omaha.calc_courchevel_equity,
         "courchevel8": omaha.calc_courchevel8_equity,
     }
@@ -244,7 +248,7 @@ def equity_omaha_5card(
 @mcp.tool()
 @_safe_tool
 def equity_stud(
-    game: Literal["stud", "stud8", "razz"],
+    game: Literal["stud", "stud8", "studhl", "razz"],
     p1: str,
     p2: str,
     p3: str = "",
@@ -257,10 +261,14 @@ def equity_stud(
     exact: bool = False,
     seed: int | None = None,
 ) -> dict[str, Any]:
-    """Stud 系列 equity（Stud hi / Stud 8-or-better / Razz）。
+    """Stud 系列 equity（4 款）。
 
     Args:
-        game: "stud" / "stud8" / "razz"
+        game:
+          - "stud" = Seven Card Stud (hi only)
+          - "stud8" = Stud Hi-Lo 8-or-Better split
+          - "studhl" = Stud Hi-Lo No Qualifier (lo 用 Razz 規則無 ≤8 限制，永遠 split)
+          - "razz" = Razz (A-5 lowball, lo only)
         p1...: 玩家手牌字串。Stud 簡寫格式 '(AsKs)Qc'（暗牌+明牌），或 down/up 分開。
                範例：'(AsKs)Qc2d3h4s5h' = down=AsKs (3rd street), up=Qc2d3h4s5h
                未知 down 用 'xx'：'(xx)Qc'。
@@ -281,6 +289,7 @@ def equity_stud(
     calc_map = {
         "stud": stud.calc_stud_equity,
         "stud8": stud.calc_stud8_equity,
+        "studhl": stud.calc_studhl_equity,
         "razz": stud.calc_razz_equity,
     }
     return calc_map[game](inp)

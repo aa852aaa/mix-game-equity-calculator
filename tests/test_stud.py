@@ -113,6 +113,64 @@ class TestStud8:
         assert p1["quartered_lo"] > 0 or p2["quartered_lo"] > 0
 
 
+class TestStudHL:
+    """Stud Hi-Lo No Qualifier (studhl) 定性測試。
+
+    與 Stud8 差別：lo side 無 ≤8 qualifier，永遠 split。
+    """
+
+    def test_always_splits_50_50_when_lo_eq_total(self):
+        """無 qualifier → 永遠有 lo winner → 永遠 split。
+
+        KK trips vs A-2-3：P1 永遠拿 hi side，P2 永遠拿 lo side（Razz 規則）。
+        雙方各 ~50% equity。
+        """
+        inp = _make_inp({"p1": "(KsKd)Kc", "p2": "(As2d)3c"}, trials=2000)
+        r = stud.calc_studhl_equity(inp)
+        p1 = r["results"][0]
+        p2 = r["results"][1]
+        assert r["game"] == "studhl"
+        # equity 加總應接近 1（split）
+        total = p1["equity"] + p2["equity"]
+        assert abs(total - 1.0) < 0.01
+
+    def test_lo_eval_uses_razz_rules(self):
+        """Lo 用 Razz 評估（無 qualifier）：高牌也會算 lo（Stud8 中無人 qualify）。
+
+        雙方都拿 high cards (KKQ vs JJT) → lo side 仍會分（無 qualifier）。
+        """
+        inp = _make_inp({"p1": "(KsKd)Qc", "p2": "(JsJd)Tc"}, trials=2000)
+        r = stud.calc_studhl_equity(inp)
+        p1 = r["results"][0]
+        p2 = r["results"][1]
+        # 至少有一些 lo split 發生（lo_only / scoop / shared_both > 0）
+        assert (
+            p1["lo_only"] + p1["scoop"] + p1["shared_both"] > 0
+            or p2["lo_only"] + p2["scoop"] + p2["shared_both"] > 0
+        )
+        # equity sum ≈ 1
+        assert abs(p1["equity"] + p2["equity"] - 1.0) < 0.01
+
+    def test_studhl_vs_stud8_differs_when_high_only(self):
+        """同 case：兩家都 paired hi cards、無 lo qualifier。
+
+        Stud8: 無人 qualify lo → hi 通吃
+        Studhl: 仍有 lo split（Razz 規則無門檻）
+
+        所以 studhl 中 hi 強的 player equity < stud8 中 hi 強的 player equity。
+        """
+        inp_8 = _make_inp({"p1": "(KsKd)Kc", "p2": "(QsQd)Qc"}, trials=2000)
+        r8 = stud.calc_stud8_equity(inp_8)
+        inp_hl = _make_inp({"p1": "(KsKd)Kc", "p2": "(QsQd)Qc"}, trials=2000)
+        rhl = stud.calc_studhl_equity(inp_hl)
+        # P1 (KKK) hi 永遠贏 P2 (QQQ)。
+        # Stud8: P2 多無法 qualify lo（paired Q）→ KKK 通吃 → P1 ~95%+
+        # Studhl: P2 用 Razz 評估，QQ 配後續抽牌可能比 KK 更 lo（因 K rank > Q in lowball）
+        #         → P2 拿 lo 半 → P1 < ~80%
+        # 至少 P1 在 studhl < P1 在 stud8
+        assert r8["results"][0]["equity"] > rhl["results"][0]["equity"]
+
+
 class TestSeedReproducibility:
     def test_same_seed(self):
         r1 = stud.calc_razz_equity(_make_inp({"p1": "(2c3d)4h", "p2": "(AsKd)Qc"}, trials=1000, seed=99))

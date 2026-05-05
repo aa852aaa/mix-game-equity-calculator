@@ -143,12 +143,22 @@ class TestEquityOmaha4card:
 
 
 class TestEquityOmaha5card:
-    def test_bigo(self):
+    def test_plo5(self):
+        """PLO5 = 5-Card PLO (hi only)。"""
         r = equity_omaha_5card(
-            game="bigo", p1="AsAhKsKhQs", p2="2c3c4d5h7s",
+            game="plo5", p1="AsAhKsKhQs", p2="2c3c4d5h7s",
             trials=200, seed=42,
         )
         assert "results" in r
+
+    def test_bigo_split(self):
+        """Big O = 5-Card PLO Hi-Lo 8/B split。"""
+        r = equity_omaha_5card(
+            game="bigo", p1="As2sKhQhJh", p2="3c4c5dThKs",
+            trials=200, seed=42,
+        )
+        # split pot 結果應含 scoop 等欄位
+        assert "scoop" in r["results"][0]
 
     def test_courchevel_with_1board(self):
         r = equity_omaha_5card(
@@ -159,7 +169,7 @@ class TestEquityOmaha5card:
 
     def test_5card_range_AAxxx(self):
         r = equity_omaha_5card(
-            game="bigo", p1="AAxxx", p2="random",
+            game="plo5", p1="AAxxx", p2="random",
             trials=300, seed=42,
         )
         assert r["results"][0]["range"] == "AAxxx"

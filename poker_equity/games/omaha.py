@@ -620,19 +620,21 @@ def _simulate_plo_trial(
 
 
 # ============================================================================
-# 5-card Omaha 變體：Big O / Big O Hi-Lo / Courchevel / Courchevel Hi-Lo
+# 5-card Omaha 變體：PLO5 / Big O / Courchevel / Courchevel Hi-Lo
 # ============================================================================
 #
-# Big O          = 5 張底 + community（同 PLO 結構，但 5 張底）— High only
-# Big O Hi-Lo    = 5 張底 + community Hi/Lo split（low ≤8 qualify）
-# Courchevel     = Big O 但 pre-flop 已翻 1 張 board card（規則上等價 Big O，差別僅 dealing structure）
-# Courchevel 8   = Big O Hi-Lo + 1 張 pre-flop board
+# PLO5           = 5-Card Pot-Limit Omaha（同 PLO 結構，但 5 張底）— High only
+# Big O          = 5-Card PLO Hi-Lo 8-or-Better split（業界標準 Big O 定義）
+# Courchevel     = 5-Card PLO 但 pre-flop 已翻 1 張 board card — High only
+# Courchevel 8   = Courchevel Hi-Lo 8-or-Better + 1 張 pre-flop board
+#
+# ⚠️ 命名澄清：
+# - 「Big O」業界專指 Hi-Lo split 版本（含 ≤8 qualifier），不是 hi-only
+# - 5-Card PLO hi-only 稱 PLO5
 #
 # 對 equity calculator 而言：
 # - PokerKit OmahaHoldemHand / OmahaEightOrBetterLowHand 接受 5 張 hole（自動枚舉 C(5,2)）
 # - calc_plo_equity / calc_lo8_equity / _simulate_plo_trial / _evaluate_* 全部可複用
-# - 唯一差別在 input parsing：底牌 5 張、board 接 0/1/3/4/5（1 張為 Courchevel 特色）
-# - 第一版不支援 range（PLOSampler 是 4-card 設計，未必貼合 5-card range 直覺）
 
 
 def parse_5card_omaha_input(
@@ -642,7 +644,7 @@ def parse_5card_omaha_input(
     exact: bool = False,
     seed: int | None = None,
 ) -> OmahaInput:
-    """解析 5-card Omaha 系列（Big O / Courchevel）CLI input。
+    """解析 5-card Omaha 系列（PLO5 / Big O / Courchevel / Courchevel8）CLI input。
 
     每位玩家三種輸入：
     1. specific：'AsKsQsJsTs'（5 張具體，10 chars）
@@ -745,28 +747,31 @@ def parse_5card_omaha_input(
     )
 
 
-def calc_bigo_equity(inp: OmahaInput) -> dict[str, Any]:
-    """Big O（5-card PLO，high only）equity。
+def calc_plo5_equity(inp: OmahaInput) -> dict[str, Any]:
+    """PLO5（5-Card Pot-Limit Omaha，high only）equity。
 
     PokerKit OmahaHoldemHand 自動處理 5 hole cards 的 C(5,2) × C(board,3) 枚舉。
     完全複用 calc_plo_equity 主迴圈。
     """
     result = calc_plo_equity(inp)
+    result["game"] = "plo5"
+    return result
+
+
+def calc_bigo_equity(inp: OmahaInput) -> dict[str, Any]:
+    """Big O（5-Card PLO Hi-Lo 8-or-Better split）equity。
+
+    業界標準 Big O 定義 = 5-Card PLO + Hi-Lo split with ≤8 qualifier。
+    """
+    result = calc_lo8_equity(inp)
     result["game"] = "bigo"
     return result
 
 
-def calc_bigo8_equity(inp: OmahaInput) -> dict[str, Any]:
-    """Big O Hi-Lo（5-card PLO + 8-or-better split）equity。"""
-    result = calc_lo8_equity(inp)
-    result["game"] = "bigo8"
-    return result
-
-
 def calc_courchevel_equity(inp: OmahaInput) -> dict[str, Any]:
-    """Courchevel（5-card PLO + 1 張 pre-flop board）equity。
+    """Courchevel（5-Card PLO + 1 張 pre-flop board）equity，high only。
 
-    對 calculator 而言與 Big O 等價（PokerKit 評估時 board 完整 = 5 張）。
+    對 calculator 而言與 PLO5 等價（PokerKit 評估時 board 完整 = 5 張）。
     差別僅在 dealing structure 容許 board=1 的初始狀態。
     """
     result = calc_plo_equity(inp)

@@ -1,6 +1,10 @@
 """5-card Omaha range parser + sampler + integration 測試。
 
-涵蓋：bigo / bigo8 / courchevel / courchevel8 4 個遊戲共用 5-card range syntax。
+涵蓋：plo5 / bigo / courchevel / courchevel8 4 個遊戲共用 5-card range syntax。
+
+⚠️ 命名澄清：
+- PLO5 = 5-Card PLO hi-only
+- Big O = 5-Card PLO Hi-Lo 8/B split（業界標準定義）
 """
 
 import random
@@ -174,10 +178,22 @@ class TestSamplers:
             assert ranks.count("K") >= 2
 
 
-# ---- Integration with bigo / bigo8 / courchevel / courchevel8 ----
+# ---- Integration with plo5 / bigo / courchevel / courchevel8 ----
+
+
+def _plo5_with_range(p1, p2, board="", trials=300, seed=42):
+    """PLO5 = 5-Card PLO hi-only。"""
+    inp = omaha.parse_5card_omaha_input(
+        p_hands={"p1": p1, "p2": p2},
+        board_str=board,
+        trials=trials,
+        seed=seed,
+    )
+    return omaha.calc_plo5_equity(inp)
 
 
 def _bigo_with_range(p1, p2, board="", trials=300, seed=42):
+    """Big O = 5-Card PLO Hi-Lo 8/B split。"""
     inp = omaha.parse_5card_omaha_input(
         p_hands={"p1": p1, "p2": p2},
         board_str=board,
@@ -185,16 +201,6 @@ def _bigo_with_range(p1, p2, board="", trials=300, seed=42):
         seed=seed,
     )
     return omaha.calc_bigo_equity(inp)
-
-
-def _bigo8_with_range(p1, p2, board="", trials=300, seed=42):
-    inp = omaha.parse_5card_omaha_input(
-        p_hands={"p1": p1, "p2": p2},
-        board_str=board,
-        trials=trials,
-        seed=seed,
-    )
-    return omaha.calc_bigo8_equity(inp)
 
 
 def _courchevel_with_range(p1, p2, board="", trials=300, seed=42):
@@ -208,25 +214,25 @@ def _courchevel_with_range(p1, p2, board="", trials=300, seed=42):
 
 
 class TestIntegration:
-    def test_bigo_AAxxx_vs_random(self):
-        """AAxxx vs random in Big O — AA 應略優於 random。"""
-        r = _bigo_with_range("AAxxx", "random", trials=300, seed=42)
+    def test_plo5_AAxxx_vs_random(self):
+        """AAxxx vs random in PLO5 — AA 應略優於 random。"""
+        r = _plo5_with_range("AAxxx", "random", trials=300, seed=42)
         assert r["results"][0]["range"] == "AAxxx"
         assert r["results"][1]["range"] == "random"
         # AA + 3 random vs random 5 → 略優（5-card omaha hand strength 分布平均）
         assert r["results"][0]["win"] > r["results"][1]["win"]
 
-    def test_bigo_AAA_xx_vs_random(self):
-        """AAAxx (trip aces) vs random in Big O — 應略優於 random（5-card variance 大）。
+    def test_plo5_AAA_xx_vs_random(self):
+        """AAAxx (trip aces) vs random in PLO5 — 應略優於 random（5-card variance 大）。
 
         ⚠️ 5-card omaha hand strength 分布平均（已知性質），AAAxx 優勢有限。
         實測 win ≈ 53%，僅略勝 random。"""
-        r = _bigo_with_range("AAAxx", "random", trials=300, seed=42)
+        r = _plo5_with_range("AAAxx", "random", trials=300, seed=42)
         assert r["results"][0]["win"] > 0.5
 
-    def test_bigo8_A2xxx_vs_random(self):
-        """A2xxx (含 A2) vs random in Big O8 — A2 lo draw 強。"""
-        r = _bigo8_with_range("A2xxx", "random", trials=300, seed=42)
+    def test_bigo_A2xxx_vs_random(self):
+        """A2xxx (含 A2) vs random in Big O — A2 lo draw 強。"""
+        r = _bigo_with_range("A2xxx", "random", trials=300, seed=42)
         # A2 給 lo side 強 nut draw
         assert r["results"][0]["equity"] > 0.5
 
@@ -237,12 +243,12 @@ class TestIntegration:
 
     def test_specific_vs_range(self):
         """具體手牌 + range 混用。"""
-        r = _bigo_with_range("AsAhAdAcKs", "random", trials=200, seed=42)
+        r = _plo5_with_range("AsAhAdAcKs", "random", trials=200, seed=42)
         assert r["results"][0]["range"] == ""  # specific
         assert r["results"][1]["range"] == "random"
 
     def test_warnings_contain_range_note(self):
-        r = _bigo_with_range("AAxxx", "random", trials=100, seed=42)
+        r = _plo5_with_range("AAxxx", "random", trials=100, seed=42)
         # range 模式下應有 warning 或 result["results"] 中 range 欄非空
         assert r["results"][0]["range"] != ""
 
@@ -259,7 +265,7 @@ class TestMultiPlayerRange:
             trials=200,
             seed=42,
         )
-        r = omaha.calc_bigo_equity(inp)
+        r = omaha.calc_plo5_equity(inp)  # hi-only 用 PLO5
         assert len(r["results"]) == 3
         # AAxxx 應略優於 KKxxx 與 QQxxx
         assert r["results"][0]["win"] >= r["results"][1]["win"]

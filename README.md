@@ -2,11 +2,11 @@
 
 > **目標**：支援所有常見撲克變體，為 Mix Game 提供完整的 equity（勝率）計算工具
 > **使用對象**：玩家 / Mix Game 教學 / Claude Code 等 AI agent
-> **狀態**：✅ **v0.5 完成** — **21 款遊戲全部支援 hand range + per-player strategy compare**
+> **狀態**：✅ **v0.5 完成** — **22 款遊戲全部支援 hand range + per-player strategy compare**
 
 ---
 
-## 🎯 支援的 21 款遊戲
+## 🎯 支援的 22 款遊戲
 
 依 game family 分組：
 
@@ -25,43 +25,44 @@
 ### Omaha 5-card（4 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
-| 5 | Big O（5-card PLO）| `bigo` |
-| 6 | Big O Hi-Lo 8/B | `bigo8` |
-| 7 | Courchevel（5-card + 1 預翻）| `courchevel` |
+| 5 | 5-Card PLO（hi only）| `plo5` |
+| 6 | Big O（5-Card PLO Hi-Lo 8/B split）| `bigo` |
+| 7 | Courchevel（5-card + 1 預翻，hi only）| `courchevel` |
 | 8 | Courchevel Hi-Lo 8/B | `courchevel8` |
 
-### Stud（3 款）
+### Stud（4 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
 | 9 | Seven Card Stud | `stud` |
 | 10 | Seven Card Stud Hi-Lo 8/B | `stud8` |
-| 11 | Razz（Stud Lowball）| `razz` |
+| 11 | Seven Card Stud Hi-Lo No Qualifier（lo 用 Razz 規則）| `studhl` |
+| 12 | Razz（Stud Lowball）| `razz` |
 
 ### Lowball Draw（4 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
-| 12 | 2-7 Triple Draw（Limit）| `27td` |
-| 13 | 2-7 Single Draw（NL）| `27sd` |
-| 14 | A-5 Triple Draw（California Lowball）| `a5td` |
-| 15 | A-5 Single Draw | `a5sd` |
+| 13 | 2-7 Triple Draw（Limit）| `27td` |
+| 14 | 2-7 Single Draw（NL）| `27sd` |
+| 15 | A-5 Triple Draw（California Lowball）| `a5td` |
+| 16 | A-5 Single Draw | `a5sd` |
 
 ### Draw High（1 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
-| 16 | 5-card Draw High（傳統 5-card draw）| `draw5h` |
+| 17 | 5-card Draw High（傳統 5-card draw）| `draw5h` |
 
 ### Badugi 系列（3 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
-| 17 | Badugi（4 張）| `badugi` |
-| 18 | Badacey（5 張：A-5 + Badugi split）| `badacey` |
-| 19 | Badeucey（5 張：2-7 + Badugi split）| `badeucey` |
+| 18 | Badugi（4 張）| `badugi` |
+| 19 | Badacey（5 張：A-5 + Badugi split）| `badacey` |
+| 20 | Badeucey（5 張：2-7 + Badugi split）| `badeucey` |
 
 ### Mixed split（2 款）
 | # | 遊戲 | 簡稱 |
 |---|---|---|
-| 20 | Archie（5-card draw + A-5 split + 雙 qualifier）| `archie` |
-| 21 | Drawmaha（5 hole + 5 board + draw + Board/Hand split，3 hand-side 變體）| `drawmaha` |
+| 21 | Archie（5-card draw + A-5 split + 雙 qualifier）| `archie` |
+| 22 | Drawmaha（5 hole + 5 board + draw + Board/Hand split，3 hand-side 變體）| `drawmaha` |
 
 > **未來目標**：持續加入其他 mix game 變體（Crazy Pineapple / Pineapple / 其他罕見變體等）。
 > 新增遊戲時會同步更新此清單。
@@ -172,7 +173,7 @@ poker-equity nlhe --p1 AsKs --p2 QcQd --board JsTd2c --json
 poker-equity nlhe --p1 "AA" --p2 random --board JsTd2c
 
 # 5-card Omaha AAxxx vs random
-poker-equity bigo --p1 "AAxxx" --p2 random
+poker-equity plo5 --p1 "AAxxx" --p2 random
 ```
 
 ---

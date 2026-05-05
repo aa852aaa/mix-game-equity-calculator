@@ -1,4 +1,8 @@
-"""Big O / Big O Hi-Lo / Courchevel / Courchevel Hi-Lo 測試。
+"""PLO5 / Big O / Courchevel / Courchevel Hi-Lo 測試。
+
+⚠️ 命名澄清：
+- PLO5 = 5-Card PLO hi-only
+- Big O = 5-Card PLO Hi-Lo 8/B split（業界標準定義）
 
 所有 5-card Omaha 變體共用 PokerKit OmahaHoldemHand / OmahaEightOrBetterLowHand
 （接受 5 張 hole），主測試聚焦：
@@ -13,7 +17,20 @@ from poker_equity.exceptions import WrongCardCountError
 from poker_equity.games import omaha
 
 
+def _plo5(p1, p2, board="", trials=2000, seed=42, exact=False):
+    """5-Card PLO (hi only)."""
+    inp = omaha.parse_5card_omaha_input(
+        p_hands={"p1": p1, "p2": p2},
+        board_str=board,
+        trials=trials,
+        seed=seed,
+        exact=exact,
+    )
+    return omaha.calc_plo5_equity(inp)
+
+
 def _bigo(p1, p2, board="", trials=2000, seed=42, exact=False):
+    """Big O = 5-Card PLO Hi-Lo 8/B split."""
     inp = omaha.parse_5card_omaha_input(
         p_hands={"p1": p1, "p2": p2},
         board_str=board,
@@ -22,17 +39,6 @@ def _bigo(p1, p2, board="", trials=2000, seed=42, exact=False):
         exact=exact,
     )
     return omaha.calc_bigo_equity(inp)
-
-
-def _bigo8(p1, p2, board="", trials=2000, seed=42, exact=False):
-    inp = omaha.parse_5card_omaha_input(
-        p_hands={"p1": p1, "p2": p2},
-        board_str=board,
-        trials=trials,
-        seed=seed,
-        exact=exact,
-    )
-    return omaha.calc_bigo8_equity(inp)
 
 
 def _courchevel(p1, p2, board="", trials=2000, seed=42, exact=False):
@@ -127,16 +133,16 @@ class TestInputValidation:
             )
 
 
-# ---- Big O ----
+# ---- PLO5 (5-Card PLO hi only) ----
 
 
-class TestBigO:
+class TestPLO5:
     def test_runs_without_crash(self):
         """basic smoke test。"""
-        r = _bigo("AsAhKsKhQs", "2c3c4d5h7s", trials=500)
+        r = _plo5("AsAhKsKhQs", "2c3c4d5h7s", trials=500)
         assert "results" in r
         assert len(r["results"]) == 2
-        assert r["game"] == "bigo"
+        assert r["game"] == "plo5"
 
     def test_aaa_beats_lowballs(self):
         """AAA + KK 對 23457 散牌 — 5-card 含三 A 應顯著領先（>50%）。
@@ -144,42 +150,35 @@ class TestBigO:
         注意：5-card omaha variance 大（對手有 straight/flush draw 機會多），
         勝率不會像 NLHE 中 AA vs 2367o 那樣懸殊。
         """
-        r = _bigo("AsAhAdKsKh", "2c3c4d5h7s", trials=2000)
+        r = _plo5("AsAhAdKsKh", "2c3c4d5h7s", trials=2000)
         assert r["results"][0]["win"] > 0.55
 
     def test_with_board(self):
         """river 完整 board，純比手牌。"""
-        # P1: AsKsQsJsTs (royal flush 5 in hole) vs P2: 2c3c4d5h7s
-        # board: 9c9d9hQcJc — P1 用 As+Js 與 board 中 9c+Jc+Qc 不行，因花不同
-        # 實際 P1 用 As Ks → high cards + board 999 → A-high straight? No, 9-high three of a kind
-        # Just verify it runs:
-        r = _bigo(
+        r = _plo5(
             "AsKsQsJsTs", "2c3c4d5h7s",
             board="9c9d9hQcJc", trials=100,
         )
         assert len(r["results"]) == 2
 
     def test_seed_reproducibility(self):
-        r1 = _bigo("AsAhKsKhQs", "2c3c4d5h7s", trials=300, seed=99)
-        r2 = _bigo("AsAhKsKhQs", "2c3c4d5h7s", trials=300, seed=99)
+        r1 = _plo5("AsAhKsKhQs", "2c3c4d5h7s", trials=300, seed=99)
+        r2 = _plo5("AsAhKsKhQs", "2c3c4d5h7s", trials=300, seed=99)
         assert r1["results"][0]["win"] == r2["results"][0]["win"]
 
 
-# ---- Big O Hi-Lo ----
+# ---- Big O (5-Card PLO Hi-Lo 8/B split) ----
 
 
-class TestBigO8:
+class TestBigO:
     def test_runs(self):
-        r = _bigo8("As2sKhQhJh", "3c4c5dThKs", trials=500)
-        assert r["game"] == "bigo8"
+        r = _bigo("As2sKhQhJh", "3c4c5dThKs", trials=500)
+        assert r["game"] == "bigo"
         assert "results" in r
 
     def test_a2_strong_lo_hand(self):
         """As2s + 高牌 vs 高牌 only（無 low draw）→ low side 通吃。"""
-        # P1: As 2s + 高 → low draw 強
-        # P2: KhQhJhThKs (高牌牌組，無 low)
-        # Board low-friendly: 3c4c5d 6h Kc → P1 易做 low (A-2-3-4-5 wheel)
-        r = _bigo8(
+        r = _bigo(
             "As2sKsQsJs", "KhQhJhTh9h",
             board="3c4c5d6hKc", trials=200,
         )
@@ -187,16 +186,15 @@ class TestBigO8:
         assert r["results"][0]["equity"] > 0.4
 
     def test_result_structure(self):
-        """Big O8 結果含必要欄位。"""
-        r = _bigo8("As2sKhQhJh", "3c4c5dThKs", trials=200)
+        """Big O 結果含必要欄位。"""
+        r = _bigo("As2sKhQhJh", "3c4c5dThKs", trials=200)
         assert "results" in r
         assert "trials" in r
         assert "exact" in r
 
     def test_split_outcomes_keys(self):
-        """confirm Big O8 result has split-pot outcome keys."""
-        r = _bigo8("As2sKhQhJh", "3c4c5dThKs", trials=300, seed=42)
-        # 任一 result 應含 split outcome 欄位（scoop / hi_only / lo_only 等之一）
+        """confirm Big O result has split-pot outcome keys."""
+        r = _bigo("As2sKhQhJh", "3c4c5dThKs", trials=300, seed=42)
         first = r["results"][0]
         assert "equity" in first
 
@@ -248,14 +246,14 @@ class TestSanityVsPLO:
     """5-card omaha 的特性 sanity check。"""
 
     def test_aaa_vs_random_at_least_50pct(self):
-        """AAA 對 random 5 張，pre-flop equity 至少 >50%。
+        """AAA 對 random 5 張（PLO5），pre-flop equity 至少 >50%。
 
         ⚠️ 重要：5-card omaha 中 hand-strength 分布比 4-card omaha 均勻得多。
         AAA 的優勢遠不如 NLHE 中 AA vs random 的 85%；實測約 50-55%。
-        這是 Big O 已知性質：5 張 hole 給 random 對手太多組合。
+        這是 5-card omaha 已知性質：5 張 hole 給 random 對手太多組合。
         """
-        bigo_r = _bigo(
+        plo5_r = _plo5(
             "AsAhAdKsQs", "xxxxxxxxxx",
             trials=500, seed=42,
         )
-        assert bigo_r["results"][0]["win"] > 0.45  # 確認 AAA 不是劣勢即可
+        assert plo5_r["results"][0]["win"] > 0.45  # 確認 AAA 不是劣勢即可

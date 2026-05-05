@@ -1,4 +1,8 @@
-"""5-card Omaha 變體（Big O / Big O8 / Courchevel / Courchevel8）的 hand range。
+"""5-card Omaha 變體（PLO5 / Big O / Courchevel / Courchevel8）的 hand range。
+
+⚠️ 命名澄清：
+- PLO5 = 5-Card PLO hi-only
+- Big O = 5-Card PLO Hi-Lo 8/B split（業界標準定義）
 
 仿 PLO 4-card range syntax 但擴展到 5 張底牌。
 

@@ -163,6 +163,18 @@ def _make_stud8_low_evaluator():
     return evaluate
 
 
+def _make_no_qual_low_evaluator():
+    """Stud Hi-Lo No Qualifier 的 lo side：用 RegularLowHand（同 Razz）。
+
+    與 Stud8 不同：lo side 無 ≤8 qualifier，永遠有 lo winner（同 Razz）。
+    """
+
+    def evaluate(seven_cards: list[str]):
+        return RegularLowHand.from_game("".join(seven_cards), "")
+
+    return evaluate
+
+
 # ----- Equity 計算（共用骨架）-----
 
 
@@ -455,4 +467,24 @@ def calc_stud8_equity(inp: StudInput) -> dict[str, Any]:
         is_split=True,
         high_eval=_make_high_evaluator(),
         low_eval=_make_stud8_low_evaluator(),
+    )
+
+
+def calc_studhl_equity(inp: StudInput) -> dict[str, Any]:
+    """Seven Card Stud Hi-Lo No Qualifier equity。
+
+    規則：
+    - 同 Stud Hi-Lo 結構（hi side + lo side split）
+    - **Lo side 無 ≤8 qualifier**，永遠有 lo winner
+    - Lo 用 Razz 規則（A-5 lowball，順子同花無害）
+    - 永遠 50/50 split between hi winner 與 lo winner
+
+    與 Stud8 差別：Stud8 lo 沒人 qualify → hi 通吃；本款永遠 split。
+    """
+    return _calc_stud_equity_generic(
+        inp,
+        "studhl",
+        is_split=True,
+        high_eval=_make_high_evaluator(),
+        low_eval=_make_no_qual_low_evaluator(),
     )

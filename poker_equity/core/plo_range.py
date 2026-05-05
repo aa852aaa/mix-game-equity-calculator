@@ -1,4 +1,6 @@
-"""PLO / LO8 / Big O 用的 4-card hand range（簡化版）。
+"""PLO / LO8 用的 4-card hand range（簡化版）。
+
+⚠️ 5-Card Omaha (PLO5 / Big O / Courchevel) 用 `five_card_omaha_range.py`，不是這個。
 
 PLO 沒有 Hold'em 那種精確的 PokerStove range 語法，所以這裡支援
 **最常用的幾種「條件式 range」**：

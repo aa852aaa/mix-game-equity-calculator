@@ -47,8 +47,8 @@ pip install mcp        # MCP SDK（已加到 requirements）
 |---|---|
 | `equity_holdem` | NLHE / LHE |
 | `equity_omaha_4card` | PLO / LO8 |
-| `equity_omaha_5card` | Big O / Big O8 / Courchevel / Courchevel8 |
-| `equity_stud` | Stud / Stud8 / Razz |
+| `equity_omaha_5card` | PLO5 / Big O / Courchevel / Courchevel8 |
+| `equity_stud` | Stud / Stud8 / Studhl / Razz |
 | `equity_27_draw` | 27td / 27sd |
 | `equity_a5_draw` | a5td / a5sd |
 | `equity_5card_draw_hi` | draw5h |
@@ -125,6 +125,7 @@ CLI subcommands 與 MCP tools 一對一：
 |---|---|
 | `poker-equity nlhe ...` | `equity_holdem(game="nlhe", ...)` |
 | `poker-equity plo ...` | `equity_omaha_4card(game="plo", ...)` |
+| `poker-equity plo5 ...` | `equity_omaha_5card(game="plo5", ...)` |
 | `poker-equity bigo ...` | `equity_omaha_5card(game="bigo", ...)` |
 | `poker-equity strategy-compare ...` | `strategy_compare(...)` |
 
