@@ -1,13 +1,13 @@
-# 快速上手（Wei 專屬）
+# 快速上手
 
 > 5 分鐘從 0 到能跑算 equity
-> Python 學齡 < 6 個月也能搞定
+> 適合 Python 初學者
 
 ---
 
-## ✅ 已完成的步驟（Claude 已幫你做）
+## ✅ 已完成的步驟（已自動化處理）
 
-1. ✅ 建好 `D:/Mix Game Master/equity_calculator/` 目錄
+1. ✅ 建好專案目錄
 2. ✅ 建好 venv（虛擬環境）：`.venv/`
 3. ✅ 安裝好 PokerKit + click + rich + pytest
 4. ✅ 寫好 9 款遊戲的程式碼
@@ -21,7 +21,7 @@
 打開 PowerShell 或 CMD，貼上：
 
 ```cmd
-cd "D:/Mix Game Master/equity_calculator"
+cd "/path/to/equity_calculator"
 .venv\Scripts\python.exe -m poker_equity.cli nlhe --p1 AsAd --p2 KsKd
 ```
 
@@ -121,7 +121,7 @@ Stud 暗牌+明牌：`(AsKs)Qc` ← 括號內是暗牌，外面是明牌
 → 我已經修了 UTF-8。如果還是亂碼，跑 `chcp 65001` 切 console 為 UTF-8
 
 ### 命令找不到
-→ 確認你 `cd` 到 `D:/Mix Game Master/equity_calculator/` 了
+→ 確認你 `cd` 到專案根目錄了
 
 ---
 
@@ -139,7 +139,8 @@ Stud 暗牌+明牌：`(AsKs)Qc` ← 括號內是暗牌，外面是明牌
 
 直接在 prompt 裡告訴 Claude：
 
-> 「在 D:/Mix Game Master/equity_calculator 跑 `poker-equity nlhe --p1 AsKs --p2 QcQd --json`，告訴我 P1 的 win rate」
+> 「在專案目錄跑 `poker-equity nlhe --p1 AsKs --p2 QcQd --json`，告訴我 P1 的 win rate」
+
 
 Claude Code 會：
 1. Bash 跑命令

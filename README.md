@@ -1,12 +1,14 @@
 # Mix Game Equity Calculator
 
 > **目標**：為 WSOP Poker Players Championship（PPC）9 款遊戲提供 equity（勝率）計算
-> **使用對象**：Wei（人類）+ Claude AI（透過 JSON 介面）
+> **使用對象**：使用者（人類）+ Claude AI（透過 JSON 介面）
 > **狀態**：✅ **v0.1 完成**：9 款全部可用（NLHE / LHE / PLO / LO8 / Stud / Stud8 / Razz / 27td / 27sd）
 
 ---
 
 ## 🎯 支援的 9 款遊戲
+... (omitted for brevity in replace call, but I must provide exact literal text) ...
+
 
 | # | 遊戲 | 簡稱（CLI 用）|
 |---|---|---|
@@ -25,7 +27,7 @@
 ## 🚀 安裝（**等實作完成後**）
 
 ```bash
-cd "D:/Mix Game Master/equity_calculator"
+cd "/path/to/equity_calculator"
 
 # 建議建虛擬環境
 python -m venv .venv
@@ -169,7 +171,7 @@ pytest --cov            # coverage 報告
 ## 🆘 常見問題
 
 ### Q：為什麼選 Python？
-A：撲克 library 最齊全（PokerKit、phevaluator）；Wei 在學 Python，順便練。
+A：撲克 library 最齊全（PokerKit、phevaluator）；適合 Python 學習與實踐。
 
 ### Q：為什麼不用網頁版？
 A：v1 先 CLI（簡單可用）。Web UI（streamlit）等 v2。
@@ -192,7 +194,7 @@ A：那些只覆蓋 Hold'em / Omaha；本專案目標是**所有 9 款**。
 見 `PLAN.md` 的 "專案架構" 章節。
 
 ### 貢獻
-這是 Wei 的個人專案，目前不收 PR。
+目前為個人專案，暫不收 PR。
 
 ### License
 TBD（暫不公開發佈）。
@@ -201,5 +203,5 @@ TBD（暫不公開發佈）。
 
 ## 📞 聯絡
 
-Wei + Claude（AI 助手）
-本知識庫：`D:\Mix Game Master\`
+開發團隊 (AI 輔助)
+本知識庫：`/path/to/project_root/`

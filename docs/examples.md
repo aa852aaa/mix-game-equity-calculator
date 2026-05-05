@@ -1,7 +1,7 @@
 # 實戰範例集（9 款全部）
 
 > 每個範例可直接 copy 跑。
-> 進入專案目錄後執行：`cd "D:/Mix Game Master/equity_calculator"`
+> 進入專案根目錄後執行：
 
 ---
 

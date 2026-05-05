@@ -109,7 +109,7 @@ def main():
       poker-equity nlhe --p1 AsKs --p2 QcQd --json
       poker-equity --help
 
-    完整文件：D:/Mix Game Master/equity_calculator/README.md
+    完整文件：見專案 README.md
     """
 
 

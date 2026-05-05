@@ -11,7 +11,7 @@
 
 > 為 WSOP Poker Players Championship（PPC）9 款遊戲打造 equity 計算器
 > 雙介面：人類 CLI + AI（Claude Code）可調用
-> 撰寫者：Claude（Wei 為使用者，Python 學齡 < 6 個月）
+> 撰寫者：AI 助手
 
 ---
 
@@ -99,7 +99,7 @@ poker-equity nlhe --p1 "AsKs" --p2 "QcQd" --board "JsTd2c" --json
 ```
 equity_calculator/
 ├── PLAN.md                    ← 本檔
-├── README.md                  ← 安裝 + 使用說明（Wei 看的）
+├── README.md                  ← 安裝 + 使用說明
 ├── requirements.txt           ← pip dependencies
 ├── pyproject.toml             ← 套件設定（讓 pip install -e . 可用）
 │
@@ -301,11 +301,11 @@ def auto_pat_or_draw(hand, draws_left):
 
 ---
 
-## 📦 安裝與使用（給 Wei 的版本）
+## 📦 安裝與使用
 
 ### 安裝
 ```bash
-cd "D:/Mix Game Master/equity_calculator"
+cd "/path/to/equity_calculator"
 pip install -r requirements.txt
 pip install -e .  # 安裝為 editable，方便邊改邊用
 ```
@@ -355,31 +355,6 @@ poker-equity nlhe --p1 "AsKs" --p2 "QcQd"
 
 ---
 
-## ❓ 待 Wei 確認
-
-### Q1：Python 環境
-- Wei 你目前 Python 怎麼裝的？Anaconda / 純 python.org / pyenv？
-- 用哪個 IDE？VS Code 嗎？
-
-### Q2：是否要 venv
-- 建議建一個專用 venv：`python -m venv .venv`
-- 或用 conda env？
-
-### Q3：MCP 是否現在就要做
-- v1 先做 CLI（簡單）
-- MCP 等 CLI 穩定後再包
-
-### Q4：要不要 GUI？
-- 你提到「不在意 UI」 → v1 純 CLI
-- 後期可加 web UI（streamlit / gradio）
-
-### Q5：開發節奏
-- **A）我（Claude）一氣呵成全部做完**（可能 1 個對話結束完成 Phase 1-3）
-- **B）一階段一個 PR / commit，每段給你看過再往下**
-- 建議：**A**（Auto Mode 下，但每階段 commit）
-
----
-
 ## 📌 後續可能擴充
 
 - 範圍 vs 範圍 equity（hand range parsing：`AA-QQ, AKs+`）
@@ -403,5 +378,5 @@ poker-equity nlhe --p1 "AsKs" --p2 "QcQd"
 ---
 
 **版本**：v0.1
-**狀態**：等 Wei 確認 + Codex review
-**下一步**：Codex review 後進 Phase 1
+**狀態**：等待確認與審查
+**下一步**：審查後進入 Phase 1

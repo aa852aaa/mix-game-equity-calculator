@@ -22,10 +22,22 @@ dist/
 .pytest_cache/
 .coverage
 .coverage.*
+coverage.xml
 htmlcov/
 .tox/
 .nox/
 .hypothesis/
+
+# Linters / type checkers cache
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+
+# Logs / Python version pinning / lock files (tool-specific)
+*.log
+.python-version
+uv.lock
 
 # IDEs / editors
 .vscode/
